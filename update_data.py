@@ -27,6 +27,33 @@ EMPS = ['蔡梦珊', '胡锆宇', '黄剑钦', '项波', '黄丹']
 DEFAULT_EXCEL = '/Users/huangdan/Desktop/中山26年续费率.xlsx'
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 HTML = os.path.join(BASE_DIR, 'index.html')
+NO_SMS_FILE = os.path.join(BASE_DIR, 'no_sms.json')
+
+# 不发短信名单（由 main 载入）
+NO_SMS_CREDITS = set()
+NO_SMS_NAMES = set()
+
+
+def load_no_sms():
+    global NO_SMS_CREDITS, NO_SMS_NAMES
+    if not os.path.exists(NO_SMS_FILE):
+        return
+    try:
+        with open(NO_SMS_FILE, encoding='utf-8') as f:
+            d = json.load(f)
+        NO_SMS_CREDITS = set(x.strip() for x in d.get('credits', []) if x and x.strip())
+        NO_SMS_NAMES = set(x.strip() for x in d.get('names', []) if x and x.strip())
+    except Exception as e:
+        print('读取 no_sms.json 失败:', e)
+
+
+def is_no_sms(name, credit):
+    if credit and credit in NO_SMS_CREDITS:
+        return True
+    if name and name in NO_SMS_NAMES:
+        return True
+    return False
+
 
 
 def parse_month(expiry):
@@ -136,11 +163,11 @@ def extract_members(ws, amount_default):
             prod = classify_prod(amount)
             members[emp].append({'n': name, 'c': credit, 'a': agency_name,
                                  'p': prod, 'pr': amount, 'ex': exp_str,
-                                 'renewed': is_renewed, 'ts': is_ts, 'acc': accountant})
+                                 'renewed': is_renewed, 'ts': is_ts, 'acc': accountant, 'ns': is_no_sms(name, credit)})
         else:
             members[emp].append({'n': name, 'c': credit, 'a': agency_name,
                                  'ex': exp_str, 'p': amount,
-                                 'renewed': is_renewed, 'ts': is_ts, 'acc': accountant})
+                                 'renewed': is_renewed, 'ts': is_ts, 'acc': accountant, 'ns': is_no_sms(name, credit)})
 
         if agency_name:
             ag = agency[emp].setdefault(agency_name, [0, 0, 0.0])
@@ -234,7 +261,7 @@ def extract_r27(ws):
 
         members[emp].append({'n': name, 'c': credit, 'a': agency_name,
                              'p': prod_names[b], 'pr': amount, 'ex': exp_str,
-                             'renewed': is_renewed, 'ts': is_ts, 'acc': accountant})
+                             'renewed': is_renewed, 'ts': is_ts, 'acc': accountant, 'ns': is_no_sms(name, credit)})
 
         if agency_name:
             ag = agency[emp].setdefault(agency_name, [0, 0, 0.0])
@@ -426,6 +453,7 @@ def main():
             excel_path = a
 
     print(f'读取: {excel_path}')
+    load_no_sms()
     wb = openpyxl.load_workbook(excel_path, read_only=True, data_only=True)
 
     # 会员明细
