@@ -99,7 +99,7 @@ def classify_prod(amount):
     return '全功能-980'
 
 
-def extract_members(ws, amount_default):
+def extract_members(ws, amount_default, skip_2512=True):
     """提取会员数据，返回 (members_dict, counts_dict, monthly_dict, agency_stats_dict, prod_monthly)"""
     members = {emp: [] for emp in EMPS}
     counts = {emp: [0, 0] for emp in EMPS}
@@ -123,7 +123,7 @@ def extract_members(ws, amount_default):
         if emp not in EMPS:
             continue
         y, m = parse_month(row[12])
-        if (y, m) == (2025, 12):
+        if skip_2512 and (y, m) == (2025, 12):
             continue
         name = str(row[4] or '').strip()
         if not name:
@@ -465,7 +465,7 @@ def main():
 
     # 280会员明细
     ws280 = wb['280会员明细']
-    members280, counts280, _, agency280, _ = extract_members(ws280, 280)
+    members280, counts280, _, agency280, _ = extract_members(ws280, 280, skip_2512=False)
     agency_280 = {emp: {a: s for a, s in sorted(agency280[emp].items())} for emp in EMPS}
     emp_agencies_280 = {emp: sorted(agency280[emp].keys()) for emp in EMPS}
 
