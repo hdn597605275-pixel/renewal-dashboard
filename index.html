@@ -966,7 +966,7 @@ function exportR280Excel() {
   const dateFrom = document.getElementById('r280DateFrom').value;
   const dateTo = document.getElementById('r280DateTo').value;
 
-  if (agencyFilter) pending = pending.filter(m => m.agency === agencyFilter);
+  if (agencyFilter) pending = pending.filter(m => m.agency && m.agency.replace(/\s+/g, '') === agencyFilter.replace(/\s+/g, ''));
   if (searchVal) pending = pending.filter(m => m.name.includes(searchVal) || m.agency.includes(searchVal));
   if (tuoshouFilter) pending = pending.filter(m => tuoshouFilter === '托收' ? m.tuoshou : !m.tuoshou);
   if (dateFrom) pending = pending.filter(m => m.expiry.slice(0, 7) >= dateFrom);
@@ -1034,7 +1034,7 @@ function exportPendingExcel() {
     return { ...m, status, daysLeft };
   });
 
-  if (agencyFilter) list = list.filter(m => m.agency === agencyFilter);
+  if (agencyFilter) list = list.filter(m => m.agency && m.agency.replace(/\s+/g, '') === agencyFilter.replace(/\s+/g, ''));
   if (statusFilter) list = list.filter(m => m.status === statusFilter);
   if (searchVal) list = list.filter(m => m.name.includes(searchVal) || m.product.includes(searchVal));
 
@@ -1196,7 +1196,7 @@ function renderR27Pending(name) {
     return { ...m, daysLeft, status };
   });
 
-  if (agencyFilter) list = list.filter(m => m.agency === agencyFilter);
+  if (agencyFilter) list = list.filter(m => m.agency && m.agency.replace(/\s+/g, '') === agencyFilter.replace(/\s+/g, ''));
   if (statusFilter) list = list.filter(m => m.status === statusFilter);
   if (searchVal) list = list.filter(m => m.name.includes(searchVal) || m.product.includes(searchVal) || m.agency.includes(searchVal));
 
@@ -1312,7 +1312,7 @@ function exportR27Excel() {
     return { ...m, status, daysLeft };
   });
 
-  if (agencyFilter) list = list.filter(m => m.agency === agencyFilter);
+  if (agencyFilter) list = list.filter(m => m.agency && m.agency.replace(/\s+/g, '') === agencyFilter.replace(/\s+/g, ''));
   if (statusFilter) list = list.filter(m => m.status === statusFilter);
   if (searchVal) list = list.filter(m => m.name.includes(searchVal) || m.product.includes(searchVal));
 
@@ -1691,7 +1691,7 @@ function renderPendingList() {
     return { ...m, daysLeft, status, _idx: idx };
   });
 
-  if (agencyFilter) list = list.filter(m => m.agency === agencyFilter);
+  if (agencyFilter) list = list.filter(m => m.agency && m.agency.replace(/\s+/g, '') === agencyFilter.replace(/\s+/g, ''));
   if (statusFilter) list = list.filter(m => m.status === statusFilter);
   if (searchVal) list = list.filter(m => m.name.includes(searchVal) || m.product.includes(searchVal) || m.agency.includes(searchVal));
 
@@ -1893,7 +1893,7 @@ function renderR280PendingList(name) {
   const dateFrom = document.getElementById('r280DateFrom').value;
   const dateTo = document.getElementById('r280DateTo').value;
 
-  if (agencyFilter) pending = pending.filter(m => m.agency === agencyFilter);
+  if (agencyFilter) pending = pending.filter(m => m.agency && m.agency.replace(/\s+/g, '') === agencyFilter.replace(/\s+/g, ''));
   if (searchVal) pending = pending.filter(m => m.name.includes(searchVal) || m.agency.includes(searchVal));
   if (tuoshouFilter) pending = pending.filter(m => tuoshouFilter === '托收' ? m.tuoshou : !m.tuoshou);
   if (dateFrom) pending = pending.filter(m => m.expiry.slice(0, 7) >= dateFrom);
@@ -1916,7 +1916,16 @@ function renderR280PendingList(name) {
   document.getElementById('r280Foot').textContent = '共' + list.length + '户' + (list.length !== _totalPending ? '（全部待续 ' + _totalPending + ' 户）' : '');
 
   if (list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 text-[#6b7a8f] text-xs">🎉 全部续费！</td></tr>';
+    const xhCount = members.filter(m => !m.renewed && m.agency && m.agency.indexOf('霄鸿') >= 0).length;
+    const cond = [
+      '全部待续 ' + _totalPending + ' 户',
+      agencyFilter ? '机构=「' + agencyFilter + '」' : '机构=全部',
+      (dateFrom || dateTo) ? ('月份=' + (dateFrom || '…') + '~' + (dateTo || '…')) : '月份=全部',
+      tuoshouFilter ? ('托收=' + tuoshouFilter) : '托收=全部',
+      searchVal ? ('搜索="' + searchVal + '"') : '',
+      '含"霄鸿"未续费 ' + xhCount + ' 户'
+    ].filter(Boolean).join(' · ');
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 text-[#6b7a8f] text-xs">🎉 全部续费！<br><span class="text-[10px] text-[#94a3b8]">' + cond + '</span></td></tr>';
     return;
   }
 
