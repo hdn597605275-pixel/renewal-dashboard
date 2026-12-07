@@ -1912,7 +1912,8 @@ function renderR280PendingList(name) {
   }).sort((a, b) => a.daysLeft - b.daysLeft);
 
   const tbody = document.getElementById('r280PendingBody');
-  document.getElementById('r280Foot').textContent = '共' + list.length + '户';
+  const _totalPending = members.filter(m => !m.renewed).length;
+  document.getElementById('r280Foot').textContent = '共' + list.length + '户' + (list.length !== _totalPending ? '（全部待续 ' + _totalPending + ' 户）' : '');
 
   if (list.length === 0) {
     tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 text-[#6b7a8f] text-xs">🎉 全部续费！</td></tr>';
