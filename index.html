@@ -831,17 +831,6 @@ function generateMembersFor(empName) {
       renewed: item.renewed, renewedDate: null, tuoshou: item.ts || false,
       acct: item.acc || '', noSms: item.ns || false,
     }));
-    // Merge with localStorage overrides (mark-as-renewed)
-    const saved = JSON.parse(localStorage.getItem(key));
-    if (saved && saved.length > 0) {
-      saved.forEach((s, i) => {
-        if (i < members.length && s.renewed) {
-          members[i].renewed = true;
-          members[i].renewedDate = s.renewedDate;
-        }
-      });
-    }
-    localStorage.setItem(key, JSON.stringify(members));
     return members;
   }
 
@@ -1537,23 +1526,13 @@ function renderR280Dashboard(name) {
 }
 
 function getR280Members(name) {
-  const key = `_r280_${name}`;
-
   const real = REAL_MEMBERS_280[name] || [];
   const members = real.map(item => ({
     name: item.n, agency: item.a, credit: item.c || '',
     price: item.p || 280, expiry: item.ex,
     employee: name, renewed: item.renewed || false, renewedDate: null, tuoshou: item.ts || false,
-    acct: item.acc || '',
+    acct: item.acc || '', noSms: item.ns || false,
   }));
-
-  const saved = JSON.parse(localStorage.getItem(key));
-  if (saved && saved.length > 0) {
-    saved.forEach((s, i) => {
-      if (i < members.length && s.renewed) { members[i].renewed = true; members[i].renewedDate = s.renewedDate; }
-    });
-  }
-  localStorage.setItem(key, JSON.stringify(members));
   return members;
 }
 
@@ -2370,7 +2349,7 @@ function exportMyData() {
 document.addEventListener('DOMContentLoaded', function() {
   // Clear stale localStorage from old versions
   // Force clear old cache on version change
-  const VERSION = 'v4';
+  const VERSION = 'v5-clean-localstorage';
   if (localStorage.getItem('_data_version') !== VERSION) {
     localStorage.clear();
     localStorage.setItem('_data_version', VERSION);
