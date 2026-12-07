@@ -1824,6 +1824,8 @@ function renderR280Stats(name) {
 }
 
 function renderR280Agencies(name) {
+  name = name || curEmp;
+  if (!name) return;
   const searchVal = (document.getElementById('r280AgencySearch').value || '').trim().toLowerCase();
   let agencies = EMP_AGENCIES_280[name] || [];
   if (searchVal) agencies = agencies.filter(a => a.toLowerCase().includes(searchVal));
@@ -1876,6 +1878,8 @@ function filterByR280Agency(agency) {
 }
 
 function renderR280PendingList(name) {
+  name = name || curEmp;
+  if (!name) return;
   const members = getR280Members(name);
   let pending = members.filter(m => !m.renewed);
 
